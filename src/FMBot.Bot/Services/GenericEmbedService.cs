@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -112,9 +113,21 @@ public static class GenericEmbedService
         {
             embed.ErrorResponse(recentScrobbles.Error, recentScrobbles.Message, context.Message.Content, localizer, context.User);
             await context.LogCommandUsedAsync(new ResponseModel { CommandResponse = CommandResponse.LastFmError }, userService);
+
+            var graph = recentScrobbles.Error == ResponseStatus.Failure
+                ? LastfmErrorRateTracker.GetSnapshot()?.Graph
+                : null;
+            if (graph != null)
+            {
+                embed.WithImage("attachment://lastfm-errors.png");
+            }
+
             await context.Channel.SendMessageAsync(new MessageProperties
             {
-                Embeds = [embed]
+                Embeds = [embed],
+                Attachments = graph != null
+                    ? [new AttachmentProperties("lastfm-errors.png", new MemoryStream(graph))]
+                    : null
             });
             return true;
         }
@@ -147,6 +160,7 @@ public static class GenericEmbedService
             errorResponse.Embed.ErrorResponse(recentScrobbles.Error, recentScrobbles.Message, null, localizer);
             errorResponse.ComponentsContainer.WithTextDisplay(errorResponse.Embed.Description ?? localizer.Translate("errors.recentScrobblesFailed"));
             errorResponse.CommandResponse = CommandResponse.LastFmError;
+            errorResponse.WithLastFmErrorGraph(recentScrobbles.Error);
             return errorResponse;
         }
 
@@ -231,6 +245,19 @@ public static class GenericEmbedService
         }
     }
 
+    extension(ResponseModel response)
+    {
+        public void WithLastFmErrorGraph(ResponseStatus? responseStatus)
+        {
+            if (responseStatus != ResponseStatus.Failure)
+            {
+                return;
+            }
+
+            response.ErrorGraph = LastfmErrorRateTracker.GetSnapshot()?.Graph;
+        }
+    }
+
     extension(ComponentContainerProperties container)
     {
         public void ErrorResponse(ResponseStatus? responseStatus, string message,
@@ -282,8 +309,7 @@ public static class GenericEmbedService
                        + (failureRate == null
                            ? string.Empty
                            : "\n\n" + localizer.Translate("errors.lastFmFailureRate",
-                               ("percentage", failureRate.AveragePercent.ToString("0.#", CultureInfo.InvariantCulture)),
-                               ("sparkline", failureRate.Sparkline)));
+                               ("percentage", failureRate.AveragePercent.ToString("0.#", CultureInfo.InvariantCulture))));
             case ResponseStatus.LoginRequired:
                 return localizer.Translate("errors.lastFmLoginRequired", ("loginCommand", loginCommand));
             case ResponseStatus.BadAuth:

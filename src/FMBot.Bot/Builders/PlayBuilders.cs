@@ -1753,6 +1753,7 @@ public class PlayBuilder
         {
             response.Embed.ErrorResponse(mileStonePlay.Error, mileStonePlay.Message, "milestone", context.Localizer, context.DiscordUser);
             response.CommandResponse = CommandResponse.LastFmError;
+            response.WithLastFmErrorGraph(mileStonePlay.Error);
             return response;
         }
 

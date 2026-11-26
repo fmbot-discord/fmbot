@@ -176,7 +176,20 @@ public class StaticInteractions(
 
             if (SupporterService.IsSupporter(contextUser.UserType))
             {
-                embed.AddField("⚠️ Note", "You currently already have access to supporter. Please cancel your subscription after your purchase.");
+                var existingSupporter = await supporterService.GetSupporter(contextUser.DiscordUserId);
+
+                if (existingSupporter is { SubscriptionType: SubscriptionType.Discord } &&
+                    existingSupporter.Expired != true)
+                {
+                    embed.AddField("⚠️ Note",
+                        "We can't automatically cancel Discord subscriptions. Please cancel your subscription yourself after purchasing.");
+                }
+                else if (existingStripeSupporter is { Type: StripeSupporterType.Supporter, EntitlementDeleted: false } &&
+                         !string.IsNullOrWhiteSpace(existingStripeSupporter.StripeSubscriptionId))
+                {
+                    embed.AddField("Note",
+                        "After purchase your subscription will automatically be cancelled and converted into lifetime.");
+                }
             }
 
             var components = SupporterService.BuildCheckoutComponents("Complete purchase", link, description);

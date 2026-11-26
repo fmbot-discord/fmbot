@@ -62,7 +62,7 @@
   "errors.configuredWith": "-# *`{{command}}` ile yapılandırıldı*",
   "errors.tryChannelInstead": "Bunun yerine şurada dene: {{channel}}",
   "errors.buttonNotForYou": "Hey, bu düğme senin için değil. En azından denedin.",
-  "errors.lastFmFailureRate": "Son bir saatte isteklerimizin %{{percentage}} kadarına hata döndürdüler.  `{{sparkline}}`",
+  "errors.lastFmFailureRate": "Son bir saatte isteklerimizin %{{percentage}} kadarına hata döndürdüler.",
   "artist.notFoundWithValues": "`{{artist}}` sanatçısı bulunamadı, lütfen arama değerlerini kontrol edip tekrar dene.",
   "artist.noLastFmResult": "Last.fm, **{{artist}}** için bir sonuç döndürmedi.",
   "artist.infoFailed": "Sanatçı bilgileri alınırken bir şeyler ters gitti.",

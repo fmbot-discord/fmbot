@@ -62,7 +62,7 @@
   "errors.configuredWith": "-# *`{{command}}` से कॉन्फ़िगर किया गया*",
   "errors.tryChannelInstead": "इसके बजाय {{channel}} में आज़माओ।",
   "errors.buttonNotForYou": "अरे, यह बटन तुम्हारे लिए नहीं है। कोशिश अच्छी थी।",
-  "errors.lastFmFailureRate": "पिछले एक घंटे में उन्होंने हमारी {{percentage}}% रिक्वेस्ट पर एरर लौटाया है।  `{{sparkline}}`",
+  "errors.lastFmFailureRate": "पिछले एक घंटे में उन्होंने हमारी {{percentage}}% रिक्वेस्ट पर एरर लौटाया है।",
   "artist.notFoundWithValues": "Artist `{{artist}}` नहीं मिला, अपनी सर्च वैल्यू जाँचो और दोबारा कोशिश करो।",
   "artist.noLastFmResult": "Last.fm ने **{{artist}}** के लिए कोई नतीजा नहीं लौटाया।",
   "artist.infoFailed": "Artist की जानकारी लाते समय कुछ गड़बड़ हो गई।",

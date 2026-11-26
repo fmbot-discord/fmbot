@@ -571,6 +571,7 @@ public class RecapBuilders
             response.ComponentsContainer.ErrorResponse(topArtists.Error, topArtists.Message, "recap",
                 context.Localizer, context.DiscordUser);
             response.CommandResponse = CommandResponse.LastFmError;
+            response.WithLastFmErrorGraph(topArtists.Error);
             return response;
         }
 

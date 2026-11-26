@@ -216,6 +216,21 @@ public class GraphService
         }
     }
 
+    public MemoryStream RenderCompactLine(IReadOnlyList<GraphPoint> points, SKColor lineColor,
+        Func<double, string> valueLabel, double minimumAxisMax, int width = 660, int height = 110)
+    {
+        return RenderLineGraph(new LineGraph
+        {
+            Points = points.ToList(),
+            Width = width,
+            Height = height,
+            LineColor = lineColor,
+            ValueLabel = valueLabel,
+            MinimumAxisMax = minimumAxisMax,
+            ShowDateAxis = false
+        });
+    }
+
     private MemoryStream RenderLineGraph(LineGraph graph)
     {
         try
@@ -244,6 +259,8 @@ public class GraphService
             dataMax = Math.Max(dataMax, point.Value);
         }
 
+        dataMax = Math.Max(dataMax, graph.MinimumAxisMax);
+
         var scale = graph.Width / BaseWidth;
         var barStyle = graph.Style == GraphType.Bar;
 
@@ -258,7 +275,7 @@ public class GraphService
         var plotRight = graph.Width - PaddingRight * scale;
         var plotTop = PaddingTop * scale;
         var legendHeight = graph.Legend.Count > 0 ? LegendHeight * scale : 0;
-        var plotBottom = graph.Height - AxisHeight * scale - legendHeight;
+        var plotBottom = graph.Height - (graph.ShowDateAxis ? AxisHeight : EdgeMargin) * scale - legendHeight;
         var plotHeight = plotBottom - plotTop;
         var maxYTicks = Math.Clamp((int)(plotHeight / (FontSize * 1.3f * scale)) + 1, 2, graph.MaxYTicks);
         var valueGap = 2f * scale;
@@ -303,7 +320,7 @@ public class GraphService
             }
         }
 
-        var ticks = PlanDateTicks(graph, xPositions, font, scale);
+        var ticks = graph.ShowDateAxis ? PlanDateTicks(graph, xPositions, font, scale) : [];
 
         var imageInfo = new SKImageInfo((int)(graph.Width * RenderScale), (int)(graph.Height * RenderScale),
             SKColorType.Rgba8888, SKAlphaType.Premul);

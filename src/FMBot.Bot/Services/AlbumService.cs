@@ -183,6 +183,7 @@ public class AlbumService
                     response.ComponentsContainer.WithTextDisplay(response.Embed.Description ?? localizer.Translate("album.infoFailed"));
                     response.CommandResponse = CommandResponse.LastFmError;
                     response.ResponseType = ResponseType.Embed;
+                    response.WithLastFmErrorGraph(albumInfo.Error);
                     return new AlbumSearch(null, response);
                 }
 
@@ -299,6 +300,7 @@ public class AlbumService
                 response.ComponentsContainer.WithTextDisplay(response.Embed.Description ?? localizer.Translate("album.infoFailed"));
                 response.CommandResponse = CommandResponse.LastFmError;
                 response.ResponseType = ResponseType.Embed;
+                response.WithLastFmErrorGraph(albumInfo.Error);
                 return new AlbumSearch(null, response);
             }
 

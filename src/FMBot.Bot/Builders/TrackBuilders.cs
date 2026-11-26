@@ -1720,6 +1720,7 @@ public class TrackBuilders
             response.ComponentsContainer.ErrorResponse(topTracks.Error, topTracks.Message, "top tracks", context.Localizer, context.DiscordUser);
             response.CommandResponse = CommandResponse.LastFmError;
             response.ResponseType = ResponseType.ComponentsV2;
+            response.WithLastFmErrorGraph(topTracks.Error);
             return response;
         }
 
@@ -1915,6 +1916,7 @@ public class TrackBuilders
             response.Embed.ErrorResponse(topTracks.Error, topTracks.Message, "top tracks", context.Localizer, context.DiscordUser);
             response.CommandResponse = CommandResponse.LastFmError;
             response.ResponseType = ResponseType.Embed;
+            response.WithLastFmErrorGraph(topTracks.Error);
             return response;
         }
 

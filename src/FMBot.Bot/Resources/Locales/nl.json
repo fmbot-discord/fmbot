@@ -62,7 +62,7 @@
   "errors.configuredWith": "-# *Ingesteld met `{{command}}`*",
   "errors.tryChannelInstead": "Probeer het in {{channel}}.",
   "errors.buttonNotForYou": "Hé, deze knop is niet voor jou. Leuk geprobeerd.",
-  "errors.lastFmFailureRate": "In het afgelopen uur gaven zij op {{percentage}}% van onze verzoeken een foutmelding terug.  `{{sparkline}}`",
+  "errors.lastFmFailureRate": "In het afgelopen uur gaven zij op {{percentage}}% van onze verzoeken een foutmelding terug.",
   "artist.notFoundWithValues": "Artiest `{{artist}}` kon niet gevonden worden, controleer je zoekterm en probeer het opnieuw.",
   "artist.noLastFmResult": "Last.fm gaf geen resultaat terug voor **{{artist}}**.",
   "artist.infoFailed": "Er ging iets mis bij het ophalen van artiestinfo.",

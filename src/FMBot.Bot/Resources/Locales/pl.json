@@ -62,7 +62,7 @@
   "errors.configuredWith": "-# *Skonfigurowano za pomocą `{{command}}`*",
   "errors.tryChannelInstead": "Spróbuj zamiast tego na {{channel}}.",
   "errors.buttonNotForYou": "Hej, ten przycisk nie jest dla ciebie. Przynajmniej próba była.",
-  "errors.lastFmFailureRate": "W ciągu ostatniej godziny serwis odpowiedział błędem na {{percentage}}% naszych zapytań.  `{{sparkline}}`",
+  "errors.lastFmFailureRate": "W ciągu ostatniej godziny serwis odpowiedział błędem na {{percentage}}% naszych zapytań.",
   "artist.notFoundWithValues": "Nie znaleziono artysty `{{artist}}`, sprawdź wyszukiwaną frazę i spróbuj ponownie.",
   "artist.noLastFmResult": "Last.fm nie zwrócił wyniku dla **{{artist}}**.",
   "artist.infoFailed": "Coś poszło nie tak podczas pobierania informacji o artyście.",

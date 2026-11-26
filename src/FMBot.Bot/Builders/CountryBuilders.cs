@@ -354,6 +354,7 @@ public class CountryBuilders(
                 response.ComponentsContainer.ErrorResponse(artists.Error, artists.Message, "topcountries", context.Localizer, context.DiscordUser);
                 response.CommandResponse = CommandResponse.LastFmError;
                 response.ResponseType = ResponseType.ComponentsV2;
+                response.WithLastFmErrorGraph(artists.Error);
                 return response;
             }
         }
@@ -539,6 +540,7 @@ public class CountryBuilders(
                 response.Embed.ErrorResponse(artists.Error, artists.Message, "countrychart", context.Localizer, context.DiscordUser);
                 response.CommandResponse = CommandResponse.LastFmError;
                 response.ResponseType = ResponseType.Embed;
+                response.WithLastFmErrorGraph(artists.Error);
                 return response;
             }
         }

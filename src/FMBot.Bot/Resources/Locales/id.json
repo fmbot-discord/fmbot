@@ -62,7 +62,7 @@
   "errors.configuredWith": "-# *Dikonfigurasi dengan `{{command}}`*",
   "errors.tryChannelInstead": "Coba di {{channel}}.",
   "errors.buttonNotForYou": "Hei, tombol ini bukan untukmu. Setidaknya kamu sudah mencoba.",
-  "errors.lastFmFailureRate": "Dalam satu jam terakhir mereka mengembalikan error pada {{percentage}}% dari permintaan kami.  `{{sparkline}}`",
+  "errors.lastFmFailureRate": "Dalam satu jam terakhir mereka mengembalikan error pada {{percentage}}% dari permintaan kami.",
   "artist.notFoundWithValues": "Artis `{{artist}}` tidak dapat ditemukan, periksa kata pencarianmu dan coba lagi.",
   "artist.noLastFmResult": "Last.fm tidak mengembalikan hasil untuk **{{artist}}**.",
   "artist.infoFailed": "Terjadi kesalahan saat mengambil info artis.",

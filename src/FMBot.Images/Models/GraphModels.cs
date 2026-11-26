@@ -42,6 +42,8 @@ public class LineGraph
     public bool IntegerValues { get; init; } = true;
     public bool ShowArea { get; init; } = true;
     public bool ShowEndDot { get; init; } = true;
+    public bool ShowDateAxis { get; init; } = true;
+    public double MinimumAxisMax { get; init; }
 
     public int MaxYTicks { get; init; } = 5;
 

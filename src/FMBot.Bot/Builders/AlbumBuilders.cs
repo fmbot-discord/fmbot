@@ -1700,6 +1700,7 @@ public class AlbumBuilders
             response.ComponentsContainer.ErrorResponse(albums.Error, albums.Message, "top albums", context.Localizer, context.DiscordUser);
             response.CommandResponse = CommandResponse.LastFmError;
             response.ResponseType = ResponseType.ComponentsV2;
+            response.WithLastFmErrorGraph(albums.Error);
             return response;
         }
 

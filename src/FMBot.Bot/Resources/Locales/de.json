@@ -62,7 +62,7 @@
   "errors.configuredWith": "-# *Konfiguriert mit `{{command}}`*",
   "errors.tryChannelInstead": "Versuch es stattdessen in {{channel}}.",
   "errors.buttonNotForYou": "Hey, dieser Button ist nicht für dich. Netter Versuch.",
-  "errors.lastFmFailureRate": "In der letzten Stunde hat Last.fm bei {{percentage}}% unserer Anfragen einen Fehler zurückgegeben.  `{{sparkline}}`",
+  "errors.lastFmFailureRate": "In der letzten Stunde hat Last.fm bei {{percentage}}% unserer Anfragen einen Fehler zurückgegeben.",
   "artist.notFoundWithValues": "Künstler `{{artist}}` konnte nicht gefunden werden, überprüfe deine Suchbegriffe und versuch es erneut.",
   "artist.noLastFmResult": "Last.fm hat kein Ergebnis für **{{artist}}** zurückgegeben.",
   "artist.infoFailed": "Beim Abrufen der Künstlerinfos ist etwas schiefgelaufen.",

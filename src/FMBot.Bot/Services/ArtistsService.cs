@@ -173,6 +173,7 @@ public class ArtistsService
                 response.ComponentsContainer.WithTextDisplay(response.Embed.Description ?? localizer.Translate("artist.infoFailed"));
                 response.CommandResponse = CommandResponse.LastFmError;
                 response.ResponseType = ResponseType.Embed;
+                response.WithLastFmErrorGraph(artistCall.Error);
                 return new ArtistSearch(null, response);
             }
 
