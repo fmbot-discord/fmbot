@@ -429,7 +429,7 @@ public class TimerService : IDisposable
 
             if (!string.IsNullOrWhiteSpace(this._botSettings.ApiConfig?.InternalEndpoint))
             {
-                await this._statusHandler.SendHeartbeatAsync(new InstanceHeartbeat
+                var overview = await this._statusHandler.SendHeartbeatAsync(new InstanceHeartbeat
                 {
                     InstanceName = ConfigData.Data.Shards?.InstanceName ?? "unknown",
                     ConnectedGuilds = this._client?.Sum(shard => shard.Cache.Guilds.Count) ?? 0,
@@ -438,6 +438,11 @@ public class TimerService : IDisposable
                     TotalShards = this._client?.Count ?? 0,
                     MemoryBytesUsed = currentMemoryUsage
                 }, deadline: DateTime.UtcNow.AddSeconds(10));
+
+                if (overview.IssueMode != null)
+                {
+                    ApplyIssueMode(overview.IssueMode);
+                }
             }
         }
         catch (Exception e)
@@ -445,6 +450,40 @@ public class TimerService : IDisposable
             Log.Error(e, nameof(UpdateHealthCheck));
             throw;
         }
+    }
+
+    public async Task<bool> SetIssueModeAsync(bool enabled, string reason)
+    {
+        if (!string.IsNullOrWhiteSpace(this._botSettings.ApiConfig?.InternalEndpoint))
+        {
+            try
+            {
+                var issueMode = await this._statusHandler.SetIssueModeAsync(new IssueMode
+                {
+                    Enabled = enabled,
+                    Reason = reason ?? string.Empty
+                }, deadline: DateTime.UtcNow.AddSeconds(10));
+
+                ApplyIssueMode(issueMode);
+                return true;
+            }
+            catch (Exception e)
+            {
+                Log.Error(e, "Could not share issue mode through InternalApi, only setting it locally");
+            }
+        }
+
+        PublicProperties.IssuesReason = enabled ? reason : null;
+        PublicProperties.IssuesAtLastFm = enabled;
+        return false;
+    }
+
+    private static void ApplyIssueMode(IssueMode issueMode)
+    {
+        PublicProperties.IssuesReason = issueMode.Enabled && !string.IsNullOrWhiteSpace(issueMode.Reason)
+            ? issueMode.Reason
+            : null;
+        PublicProperties.IssuesAtLastFm = issueMode.Enabled;
     }
 
     public async Task AddUsersToIndexQueue()

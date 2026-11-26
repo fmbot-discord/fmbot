@@ -198,20 +198,22 @@ public class AdminCommands(
     {
         if (await adminService.HasCommandAccessAsync(this.Context.User, UserType.Admin))
         {
-            if (!PublicProperties.IssuesAtLastFm || reason != null)
+            var enable = !PublicProperties.IssuesAtLastFm || reason != null;
+            var shared = await timer.SetIssueModeAsync(enable, reason);
+            var scope = shared
+                ? "\n-# Applies to all instances within 10 seconds."
+                : "\n-# Could not reach InternalApi, only applied to this instance. Try again later.";
+
+            if (enable)
             {
-                PublicProperties.IssuesAtLastFm = true;
-                PublicProperties.IssuesReason = reason;
                 await this.Context.Client.Rest.SendMessageAsync(this.Context.Message.ChannelId, new MessageProperties()
                     .WithContent("Enabled issue mode. This adds some warning messages, changes the bot status and disables full updates.\n" +
-                                 $"Reason given: *\"{reason}\"*")
+                                 $"Reason given: *\"{reason}\"*" + scope)
                     .WithAllowedMentions(AllowedMentionsProperties.None));
             }
             else
             {
-                PublicProperties.IssuesAtLastFm = false;
-                PublicProperties.IssuesReason = null;
-                await this.Context.Client.Rest.SendMessageAsync(this.Context.Message.ChannelId, new MessageProperties { Content = "Disabled issue mode" });
+                await this.Context.Client.Rest.SendMessageAsync(this.Context.Message.ChannelId, new MessageProperties { Content = "Disabled issue mode" + scope });
             }
 
             await this.Context.LogCommandUsedAsync(new ResponseModel { CommandResponse = CommandResponse.Ok }, userService);

@@ -204,7 +204,13 @@ public static class GenericEmbedService
                 embed.Title = null;
             }
 
-            embed.WithDescription(GetLastFmErrorDescription(responseStatus, message, localizer, expectedResultType));
+            var description = GetLastFmErrorDescription(responseStatus, message, localizer, expectedResultType);
+            if (PublicProperties.IssuesAtLastFm)
+            {
+                description = localizer.Translate("errors.lastFmExperiencingIssues") + "\n\n" + description;
+            }
+
+            embed.WithDescription(description);
 
             var footer = new StringBuilder();
 
@@ -230,6 +236,11 @@ public static class GenericEmbedService
         public void ErrorResponse(ResponseStatus? responseStatus, string message,
             string commandContent, Localizer localizer, User contextUser = null, string expectedResultType = null)
         {
+            if (PublicProperties.IssuesAtLastFm)
+            {
+                container.WithTextDisplay(localizer.Translate("errors.lastFmExperiencingIssues"));
+            }
+
             if (PublicProperties.IssuesAtLastFm && PublicProperties.IssuesReason != null)
             {
                 container.WithTextDisplay(
