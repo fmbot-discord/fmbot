@@ -1483,6 +1483,7 @@ public class ArtistBuilders
             response.ComponentsContainer.ErrorResponse(artists.Error, artists.Message, "top artists", context.Localizer, context.DiscordUser);
             response.CommandResponse = CommandResponse.LastFmError;
             response.ResponseType = ResponseType.ComponentsV2;
+            response.WithLastFmErrorGraph(artists.Error);
             return response;
         }
 
@@ -2634,6 +2635,7 @@ public class ArtistBuilders
                 "artistList");
             response.CommandResponse = CommandResponse.LastFmError;
             response.ResponseType = ResponseType.Embed;
+            response.WithLastFmErrorGraph(ownArtists.Error);
             return response;
         }
 
@@ -2643,6 +2645,7 @@ public class ArtistBuilders
                 "artistList");
             response.CommandResponse = CommandResponse.LastFmError;
             response.ResponseType = ResponseType.Embed;
+            response.WithLastFmErrorGraph(otherArtists.Error);
             return response;
         }
 
@@ -3139,6 +3142,7 @@ public class ArtistBuilders
             response.Embed.ErrorResponse(topArtists.Error, topArtists.Message, "top tracks", context.Localizer, context.DiscordUser);
             response.CommandResponse = CommandResponse.LastFmError;
             response.ResponseType = ResponseType.Embed;
+            response.WithLastFmErrorGraph(topArtists.Error);
             return response;
         }
 

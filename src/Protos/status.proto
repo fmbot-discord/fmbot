@@ -13,6 +13,7 @@ service StatusHandler {
   rpc SendInitialHeartbeatWithConfig (InitialHeartbeatConfig) returns (InstanceOverviewReply);
   rpc GetOverview (google.protobuf.Empty) returns (InstanceOverviewReply);
   rpc GetStats (google.protobuf.Empty) returns (StatsReply);
+  rpc SetIssueMode (IssueMode) returns (IssueMode);
 }
 
 message InstanceHeartbeat {
@@ -27,6 +28,12 @@ message InstanceHeartbeat {
 message InstanceOverviewReply {
   repeated InstanceStatus instances = 1;
   int32 totalGuilds = 2;
+  IssueMode issueMode = 3;
+}
+
+message IssueMode {
+  bool enabled = 1;
+  string reason = 2;
 }
 
 message InstanceStatus {

@@ -1,10 +1,13 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Fergun.Interactive.Pagination;
 using FMBot.Bot.Resources;
+using FMBot.Bot.Services;
 using FMBot.Domain.Models;
 using NetCord.Rest;
+using Serilog;
 
 namespace FMBot.Bot.Models;
 
@@ -144,6 +147,46 @@ public class ResponseModel
 
     public Stream Stream { get; set; }
     public string FileName { get; set; }
+
+    public byte[] ErrorGraph { get; set; }
+    private bool _errorGraphReferenced;
+
+    public void PrepareErrorGraph()
+    {
+        if (this.ErrorGraph == null ||
+            (this.ResponseType != ResponseType.Embed && this.ResponseType != ResponseType.ComponentsV2) ||
+            (this.Stream != null && !this._errorGraphReferenced))
+        {
+            return;
+        }
+
+        try
+        {
+            this.Stream = new MemoryStream(this.ErrorGraph);
+            this.FileName = "lastfm-errors.png";
+
+            if (this._errorGraphReferenced)
+            {
+                return;
+            }
+
+            this._errorGraphReferenced = true;
+            this.Embed.WithImage("attachment://lastfm-errors.png");
+            this.ComponentsContainer.AddComponent(new MediaGalleryProperties
+            {
+                new MediaGalleryItemProperties(new ComponentMediaProperties("attachment://lastfm-errors.png"))
+            });
+        }
+        catch (Exception e)
+        {
+            Log.Warning(e, "Could not add Last.fm error graph to response");
+            this.ErrorGraph = null;
+            if (!this._errorGraphReferenced)
+            {
+                this.Stream = null;
+            }
+        }
+    }
 
     public string FileDescription { get; set; } = null;
     public bool Spoiler { get; set; }

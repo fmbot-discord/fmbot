@@ -473,6 +473,7 @@ public static class InteractionContextExtensions
         public async Task SendResponse(InteractiveService interactiveService, ResponseModel response, UserService userService, bool ephemeral = false,
             ResponseModel extraResponse = null)
         {
+            response.PrepareErrorGraph();
             if (await context.EnsureDeferCompleted())
             {
                 if (response.ResponseType == ResponseType.SupporterRequired)
@@ -517,25 +518,50 @@ public static class InteractionContextExtensions
                     responseMessage = text?.Resource?.Message;
                     break;
                 case ResponseType.Embed:
-                    var embed = await context.Interaction.SendResponseAsync(InteractionCallback.Message(
-                        new InteractionMessageProperties()
-                            .WithEmbeds(embeds)
-                            .WithFlags(flags)
-                            .WithComponents(response.GetMessageComponents())), withResponse: true);
+                    var embedMessage = new InteractionMessageProperties()
+                        .WithEmbeds(embeds)
+                        .WithFlags(flags)
+                        .WithComponents(response.GetMessageComponents());
+                    if (response.Stream != null)
+                    {
+                        embedMessage.AddAttachments(new AttachmentProperties(response.FileName, response.Stream));
+                    }
+
+                    var embed = await context.Interaction.SendResponseAsync(InteractionCallback.Message(embedMessage),
+                        withResponse: true);
                     interactionResponseId = embed?.Interaction.ResponseMessageId;
                     responseMessage = embed?.Resource?.Message;
+
+                    if (response.Stream != null)
+                    {
+                        await response.Stream.DisposeAsync();
+                    }
+
                     break;
                 case ResponseType.ComponentsV2:
                     var componentsV2Flags = ephemeral
                         ? MessageFlags.IsComponentsV2 | MessageFlags.Ephemeral
                         : MessageFlags.IsComponentsV2;
-                    var componentsv2 = await context.Interaction.SendResponseAsync(InteractionCallback.Message(
-                        new InteractionMessageProperties()
-                            .WithComponents(response.GetComponentsV2())
-                            .WithFlags(componentsV2Flags)
-                            .WithAllowedMentions(AllowedMentionsProperties.None)), withResponse: true);
+                    var componentsV2Message = new InteractionMessageProperties()
+                        .WithComponents(response.GetComponentsV2())
+                        .WithFlags(componentsV2Flags)
+                        .WithAllowedMentions(AllowedMentionsProperties.None);
+                    if (response.Stream != null)
+                    {
+                        componentsV2Message.AddAttachments(new AttachmentProperties(response.FileName, response.Stream)
+                            .WithDescription(response.FileDescription));
+                    }
+
+                    var componentsv2 = await context.Interaction.SendResponseAsync(
+                        InteractionCallback.Message(componentsV2Message), withResponse: true);
                     interactionResponseId = componentsv2?.Interaction.ResponseMessageId;
                     responseMessage = componentsv2?.Resource?.Message;
+
+                    if (response.Stream != null)
+                    {
+                        await response.Stream.DisposeAsync();
+                    }
+
                     break;
                 case ResponseType.ImageWithEmbed:
                     response.FileName =
@@ -635,6 +661,7 @@ public static class InteractionContextExtensions
         public async Task<ulong?> SendFollowUpResponse(InteractiveService interactiveService, ResponseModel response, UserService userService,
             bool ephemeral = false)
         {
+            response.PrepareErrorGraph();
             await context.EnsureDeferCompleted();
 
             ulong? responseId = null;
@@ -651,11 +678,23 @@ public static class InteractionContextExtensions
                     responseId = text.Id;
                     break;
                 case ResponseType.Embed:
-                    var embed = await context.Interaction.SendFollowupMessageAsync(new InteractionMessageProperties()
+                    var embedMessage = new InteractionMessageProperties()
                         .WithEmbeds([response.Embed])
                         .WithFlags(flags)
-                        .WithComponents(response.GetMessageComponents()));
+                        .WithComponents(response.GetMessageComponents());
+                    if (response.Stream != null)
+                    {
+                        embedMessage.AddAttachments(new AttachmentProperties(response.FileName, response.Stream));
+                    }
+
+                    var embed = await context.Interaction.SendFollowupMessageAsync(embedMessage);
                     responseId = embed.Id;
+
+                    if (response.Stream != null)
+                    {
+                        await response.Stream.DisposeAsync();
+                    }
+
                     break;
                 case ResponseType.ComponentsV2:
                     var followUpComponentsV2Flags = ephemeral
@@ -1043,6 +1082,7 @@ public static class InteractionContextExtensions
             ResponseModel response, bool defer = true, bool interactionEdit = false,
             InteractiveService interactiveService = null)
         {
+            response.PrepareErrorGraph();
             var hadPendingDefer = await context.EnsureDeferCompleted();
             if (defer && !hadPendingDefer)
             {

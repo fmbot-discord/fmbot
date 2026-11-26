@@ -104,6 +104,7 @@ public static class CommandContextExtensions
 
         public async Task<RestMessage> SendResponse(InteractiveService interactiveService, ResponseModel response, UserService userService)
         {
+            response.PrepareErrorGraph();
             RestMessage responseMessage = null;
             if (PublicProperties.UsedCommandsResponseMessageId.TryGetValue(context.Message.Id, out var existingResponseId))
             {
@@ -220,11 +221,22 @@ public static class CommandContextExtensions
                     responseMessage = text;
                     break;
                 case ResponseType.Embed:
-                    var embed = await context.Client.Rest.SendMessageAsync(context.Message.ChannelId,
-                        new MessageProperties()
-                            .AddEmbeds(response.Embed)
-                            .WithComponents(response.GetMessageComponents()));
+                    var embedMessage = new MessageProperties()
+                        .AddEmbeds(response.Embed)
+                        .WithComponents(response.GetMessageComponents());
+                    if (response.Stream != null)
+                    {
+                        embedMessage.AddAttachments(new AttachmentProperties(response.FileName, response.Stream));
+                    }
+
+                    var embed = await context.Client.Rest.SendMessageAsync(context.Message.ChannelId, embedMessage);
                     responseMessage = embed;
+
+                    if (response.Stream != null)
+                    {
+                        await response.Stream.DisposeAsync();
+                    }
+
                     break;
                 case ResponseType.Paginator:
                     var channel = context.Guild == null ? await userService.GetDmChannel(context.User) : context.Channel;

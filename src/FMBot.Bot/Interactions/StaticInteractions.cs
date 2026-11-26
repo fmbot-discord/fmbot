@@ -108,7 +108,7 @@ public class StaticInteractions(
             }
             else if (type == "lifetime")
             {
-                description.AppendLine($"-# {pricing.LifetimeSummary}");
+                description.AppendLine($"-# {localizer.Translate("supporter.checkout.summaryLifetime", ("price", pricing.LifetimePriceString))}");
             }
             else
             {
@@ -148,22 +148,20 @@ public class StaticInteractions(
         {
             await Context.Interaction.SendResponseAsync(InteractionCallback.DeferredMessage(MessageFlags.Ephemeral));
 
+            if (DateTimeOffset.UtcNow.ToUnixTimeSeconds() >= InteractionConstants.SupporterLinks.LifetimePromoEndsAt)
+            {
+                await this.Context.Interaction.ModifyResponseAsync(m => m.Content = "This offer has ended.");
+                return;
+            }
+
             var contextUser = await userService.GetUserSettingsAsync(this.Context.User);
             var existingStripeSupporter = await supporterService.GetStripeSupporter(contextUser.DiscordUserId);
-
-            var priceId = currency.ToLowerInvariant() switch
-            {
-                "eur" => InteractionConstants.SupporterLinks.LifetimePromoEurPriceId,
-                "gbp" => InteractionConstants.SupporterLinks.LifetimePromoGbpPriceId,
-                _ => InteractionConstants.SupporterLinks.LifetimePromoUsdPriceId
-            };
 
             var link = await supporterService.GetSupporterLifetimePromoCheckoutLink(
                 this.Context.User.Id,
                 this.Context.User.Username,
                 contextUser.UserNameLastFM,
-                priceId,
-                currency,
+                InteractionConstants.SupporterLinks.LifetimePromoPriceId,
                 existingStripeSupporter?.PurchaserDiscordUserId == contextUser.DiscordUserId
                     ? existingStripeSupporter.StripeCustomerId
                     : null);
@@ -176,7 +174,20 @@ public class StaticInteractions(
 
             if (SupporterService.IsSupporter(contextUser.UserType))
             {
-                embed.AddField("⚠️ Note", "You currently already have access to supporter. Please cancel your subscription after your purchase.");
+                var existingSupporter = await supporterService.GetSupporter(contextUser.DiscordUserId);
+
+                if (existingSupporter is { SubscriptionType: SubscriptionType.Discord } &&
+                    existingSupporter.Expired != true)
+                {
+                    embed.AddField("⚠️ Note",
+                        "We can't automatically cancel Discord subscriptions. Please cancel your subscription yourself after purchasing.");
+                }
+                else if (existingStripeSupporter is { Type: StripeSupporterType.Supporter, EntitlementDeleted: false } &&
+                         !string.IsNullOrWhiteSpace(existingStripeSupporter.StripeSubscriptionId))
+                {
+                    embed.AddField("Note",
+                        "After purchase your subscription will automatically be cancelled and converted into lifetime.");
+                }
             }
 
             var components = SupporterService.BuildCheckoutComponents("Complete purchase", link, description);

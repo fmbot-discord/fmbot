@@ -1,10 +1,12 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Net.Http;
-using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using FMBot.Images.Generators;
+using FMBot.Images.Models;
 using Serilog;
 
 namespace FMBot.Bot.Services;
@@ -20,7 +22,7 @@ public static class LastfmErrorRateTracker
     private static readonly TimeSpan Window = TimeSpan.FromHours(1);
     private static readonly TimeSpan Step = TimeSpan.FromMinutes(3);
 
-    private static readonly char[] Blocks = ['▁', '▂', '▃', '▄', '▅', '▆', '▇', '█'];
+    private static readonly GraphService GraphService = new();
 
     private static readonly HttpClient Http = new()
     {
@@ -89,7 +91,7 @@ public static class LastfmErrorRateTracker
         var result = doc.RootElement.GetProperty("data").GetProperty("result");
         if (result.GetArrayLength() == 0)
         {
-            _snapshot = new Snapshot(DateTime.UtcNow, false, 0, string.Empty);
+            _snapshot = new Snapshot(DateTime.UtcNow, false, 0, null);
             return;
         }
 
@@ -97,11 +99,11 @@ public static class LastfmErrorRateTracker
         var count = values.GetArrayLength();
         if (count == 0)
         {
-            _snapshot = new Snapshot(DateTime.UtcNow, false, 0, string.Empty);
+            _snapshot = new Snapshot(DateTime.UtcNow, false, 0, null);
             return;
         }
 
-        var series = new double[count];
+        var points = new List<GraphPoint>(count);
         double sum = 0;
         double max = 0;
 
@@ -114,7 +116,11 @@ public static class LastfmErrorRateTracker
                 v = 0;
             }
 
-            series[i] = v;
+            points.Add(new GraphPoint
+            {
+                Date = DateTimeOffset.FromUnixTimeSeconds((long)values[i][0].GetDouble()).UtcDateTime,
+                Value = v * 100d
+            });
             sum += v;
             if (v > max)
             {
@@ -124,27 +130,16 @@ public static class LastfmErrorRateTracker
 
         var avgPercent = sum / count * 100d;
 
-        var scaleMax = Math.Max(max, 0.10d);
-
-        var sb = new StringBuilder(count);
-        for (var i = 0; i < count; i++)
+        byte[] graph = null;
+        if (max > 0)
         {
-            var idx = (int)Math.Round(series[i] / scaleMax * (Blocks.Length - 1));
-            if (idx < 0)
-            {
-                idx = 0;
-            }
-
-            if (idx >= Blocks.Length)
-            {
-                idx = Blocks.Length - 1;
-            }
-
-            sb.Append(Blocks[idx]);
+            using var image = GraphService.RenderCompactLine(points, GraphColors.LastFmRed,
+                value => value.ToString("0", CultureInfo.InvariantCulture) + "%", 10);
+            graph = image?.ToArray();
         }
 
-        _snapshot = new Snapshot(DateTime.UtcNow, true, avgPercent, sb.ToString());
+        _snapshot = new Snapshot(DateTime.UtcNow, true, avgPercent, graph);
     }
 
-    public sealed record Snapshot(DateTime FetchedAt, bool HasData, double AveragePercent, string Sparkline);
+    public sealed record Snapshot(DateTime FetchedAt, bool HasData, double AveragePercent, byte[] Graph);
 }

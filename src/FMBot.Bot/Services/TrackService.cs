@@ -222,6 +222,7 @@ public class TrackService
                     response.ComponentsContainer.WithTextDisplay(response.Embed.Description ?? localizer.Translate("track.infoFailed"));
                     response.CommandResponse = CommandResponse.LastFmError;
                     response.ResponseType = ResponseType.Embed;
+                    response.WithLastFmErrorGraph(trackInfo.Error);
                     return new TrackSearch(null, response);
                 }
 
