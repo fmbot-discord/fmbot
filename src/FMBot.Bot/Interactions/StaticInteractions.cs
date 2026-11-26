@@ -108,7 +108,7 @@ public class StaticInteractions(
             }
             else if (type == "lifetime")
             {
-                description.AppendLine($"-# {pricing.LifetimeSummary}");
+                description.AppendLine($"-# {localizer.Translate("supporter.checkout.summaryLifetime", ("price", pricing.LifetimePriceString))}");
             }
             else
             {
@@ -148,22 +148,20 @@ public class StaticInteractions(
         {
             await Context.Interaction.SendResponseAsync(InteractionCallback.DeferredMessage(MessageFlags.Ephemeral));
 
+            if (DateTimeOffset.UtcNow.ToUnixTimeSeconds() >= InteractionConstants.SupporterLinks.LifetimePromoEndsAt)
+            {
+                await this.Context.Interaction.ModifyResponseAsync(m => m.Content = "This offer has ended.");
+                return;
+            }
+
             var contextUser = await userService.GetUserSettingsAsync(this.Context.User);
             var existingStripeSupporter = await supporterService.GetStripeSupporter(contextUser.DiscordUserId);
-
-            var priceId = currency.ToLowerInvariant() switch
-            {
-                "eur" => InteractionConstants.SupporterLinks.LifetimePromoEurPriceId,
-                "gbp" => InteractionConstants.SupporterLinks.LifetimePromoGbpPriceId,
-                _ => InteractionConstants.SupporterLinks.LifetimePromoUsdPriceId
-            };
 
             var link = await supporterService.GetSupporterLifetimePromoCheckoutLink(
                 this.Context.User.Id,
                 this.Context.User.Username,
                 contextUser.UserNameLastFM,
-                priceId,
-                currency,
+                InteractionConstants.SupporterLinks.LifetimePromoPriceId,
                 existingStripeSupporter?.PurchaserDiscordUserId == contextUser.DiscordUserId
                     ? existingStripeSupporter.StripeCustomerId
                     : null);

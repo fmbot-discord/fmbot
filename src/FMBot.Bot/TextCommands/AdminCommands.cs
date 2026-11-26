@@ -2277,26 +2277,14 @@ For anything else, you must use <#856212952305893376> and after that ask in <#10
                     Components =
                     [
                         new TextDisplayProperties(
-                            "## ⭐ Lifetime .fmbot supporter\n" +
-                            "Get lifetime access to all .fmbot supporter perks with a single one-time payment, no subscription required. Offer expires <t:1796108400:R>."),
+                            "## ⭐ Black Friday: lifetime .fmbot supporter\n" +
+                            $"Get lifetime access to all .fmbot supporter perks with a single one-time payment, no subscription required. Offer expires <t:{InteractionConstants.SupporterLinks.LifetimePromoEndsAt}:R>."),
                         new ComponentSeparatorProperties { Spacing = ComponentSeparatorSpacingSize.Large },
                         new ComponentSectionProperties(new ButtonProperties(
-                            $"{InteractionConstants.SupporterLinks.GetLifetimePromoLink}:usd",
-                            "Get - $69.99", ButtonStyle.Primary))
+                            $"{InteractionConstants.SupporterLinks.GetLifetimePromoLink}:all",
+                            "Get lifetime", ButtonStyle.Primary))
                         {
-                            Components = [new TextDisplayProperties("### 🇺🇸 Pay in USD")]
-                        },
-                        new ComponentSectionProperties(new ButtonProperties(
-                            $"{InteractionConstants.SupporterLinks.GetLifetimePromoLink}:eur",
-                            "Get - €59.99", ButtonStyle.Primary))
-                        {
-                            Components = [new TextDisplayProperties("### 🇪🇺 Pay in EUR")]
-                        },
-                        new ComponentSectionProperties(new ButtonProperties(
-                            $"{InteractionConstants.SupporterLinks.GetLifetimePromoLink}:gbp",
-                            "Get - £51.99", ButtonStyle.Primary))
-                        {
-                            Components = [new TextDisplayProperties("### 🇬🇧 Pay in GBP")]
+                            Components = [new TextDisplayProperties("### $69.99 · €59.99 · £51.99")]
                         },
                     ]
                 }

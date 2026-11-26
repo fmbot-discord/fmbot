@@ -321,8 +321,7 @@ public class StaticBuilders
                 var pricing = await this._supporterService.GetPricing(userLocale, stripeSupporter?.Currency);
 
                 var showLifetime = pricing.LifetimePriceId != null &&
-                                   pricing.LifetimePriceString != null &&
-                                   pricing.LifetimeSubText != null;
+                                   pricing.LifetimePriceString != null;
 
                 var createLinks = !SupporterService.IsSupporter(context.ContextUser.UserType);
 
@@ -382,7 +381,7 @@ public class StaticBuilders
                         Components =
                         [
                             new TextDisplayProperties(
-                                $"{context.Localize("supporter.panel.lifetimeOption", ("price", pricing.LifetimePriceString))}\n-# {LocalizedSubText(context, pricing.LifetimeSubText)}")
+                                $"{context.Localize("supporter.panel.lifetimeOption", ("price", pricing.LifetimePriceString))}\n-# {context.Localize("supporter.panel.lifetimeBlackFriday", ("date", $"<t:{InteractionConstants.SupporterLinks.LifetimePromoEndsAt}:R>"))}")
                         ]
                     });
                 }

@@ -258,9 +258,8 @@ public static class InteractionConstants
         public const string ManageOverview = "supporter-manage-overview";
 
         public const string GetLifetimePromoLink = "supporter-lifetime-promo-link";
-        public const string LifetimePromoUsdPriceId = "price_1T2d3vDmwlsh3IxTSEU4o9ym";
-        public const string LifetimePromoEurPriceId = "price_1T2d3WDmwlsh3IxTjoK8SlVG";
-        public const string LifetimePromoGbpPriceId = "price_1Tg4zbDmwlsh3IxTgTYcK8M4";
+        public const string LifetimePromoPriceId = "price_1Ug9jCDmwlsh3IxT58gMIAx4";
+        public const long LifetimePromoEndsAt = 1796108400;
     }
 
     public static class PremiumServer

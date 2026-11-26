@@ -964,19 +964,38 @@ public class SupporterService
             return null;
         }
 
+        StripePricing pricing = null;
         if (existingUserCurrency != null)
         {
-            var existingCurrencyPricing =
-                prices.FirstOrDefault(f => f.Currency.Equals(existingUserCurrency, StringComparison.OrdinalIgnoreCase));
-            if (existingCurrencyPricing != null)
+            pricing = prices.FirstOrDefault(f =>
+                f.Currency.Equals(existingUserCurrency, StringComparison.OrdinalIgnoreCase));
+        }
+
+        pricing ??= prices.FirstOrDefault(f => userLocale != null && f.Locales.Any(a => a == userLocale)) ??
+                    prices.FirstOrDefault(p => p.Default) ??
+                    prices.First();
+
+        if (type == StripeSupporterType.Supporter &&
+            string.IsNullOrEmpty(pricing.LifetimePriceId) &&
+            DateTimeOffset.UtcNow.ToUnixTimeSeconds() < InteractionConstants.SupporterLinks.LifetimePromoEndsAt)
+        {
+            var lifetimePriceString = pricing.Currency?.ToLowerInvariant() switch
             {
-                return existingCurrencyPricing;
+                "usd" => "$69.99",
+                "eur" => "€59.99",
+                "brl" => "R$ 379,99",
+                "inr" => "₹5,999.99",
+                _ => null
+            };
+
+            if (lifetimePriceString != null)
+            {
+                pricing.LifetimePriceId = InteractionConstants.SupporterLinks.LifetimePromoPriceId;
+                pricing.LifetimePriceString = lifetimePriceString;
             }
         }
 
-        return prices.FirstOrDefault(f => userLocale != null && f.Locales.Any(a => a == userLocale)) ??
-               prices.FirstOrDefault(p => p.Default) ??
-               prices.First();
+        return pricing;
     }
 
     public async Task<OpenCollectiveUser> GetOpenCollectiveSupporter(string openCollectiveId)
@@ -2851,14 +2870,14 @@ public class SupporterService
 
     public async Task<string> GetSupporterLifetimePromoCheckoutLink(ulong discordUserId, string discordUserName,
         string lastFmUserName,
-        string priceId, string currency, string existingCustomerId = null)
+        string priceId, string existingCustomerId = null)
     {
         var url = await this._supporterLinkService.GetCheckoutLinkAsync(new CreateLinkOptions
         {
             DiscordUserId = (long)discordUserId,
             DiscordUserName = discordUserName ?? "",
             LastFmUserName = lastFmUserName,
-            Type = $"lifetime-promo-{currency}",
+            Type = "lifetime-promo",
             ExistingCustomerId = existingCustomerId ?? "",
             PriceId = priceId,
             Source = "lifetime-promo"
