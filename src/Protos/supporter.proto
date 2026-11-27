@@ -20,6 +20,8 @@ service SupporterLinkService {
   rpc AddOrUpdatePremiumGuildSubscription (AddOrUpdatePremiumGuildSubscriptionRequest) returns (AddOrUpdatePremiumGuildSubscriptionReply);
 
   rpc GetPremiumGuildManageLink (GetPremiumGuildManageLinkOptions) returns (GetManageLinkReply);
+
+  rpc MovePremiumGuildSubscription (MovePremiumGuildSubscriptionRequest) returns (MovePremiumGuildSubscriptionReply);
 }
 
 message CreateLinkOptions {
@@ -69,6 +71,17 @@ message AddOrUpdatePremiumGuildSubscriptionRequest {
 message AddOrUpdatePremiumGuildSubscriptionReply {
   bool success = 1;
   bool duplicateSubscription = 2;
+}
+
+message MovePremiumGuildSubscriptionRequest {
+  string stripeSubscriptionId = 1;
+  int64 oldDiscordGuildId = 2;
+  int64 newDiscordGuildId = 3;
+  string newGuildName = 4;
+}
+
+message MovePremiumGuildSubscriptionReply {
+  bool success = 1;
 }
 
 message GetManageLinkReply {

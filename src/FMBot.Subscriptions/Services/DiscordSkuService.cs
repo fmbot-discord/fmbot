@@ -276,6 +276,71 @@ public class DiscordSkuService
         }
     }
 
+    public async Task<bool> RemoveStripeGuildEntitlement(ulong discordGuildId)
+    {
+        if (this._premiumServerSkuId == null)
+        {
+            return true;
+        }
+
+        var entitlements = await GetRawEntitlementsFromDiscord(skuId: this._premiumServerSkuId,
+            discordGuildId: discordGuildId);
+        if (entitlements == null)
+        {
+            return false;
+        }
+
+        var entitlementToRemove = entitlements.FirstOrDefault(f =>
+            !f.StartsAt.HasValue && !f.EndsAt.HasValue && f.Deleted != true);
+        if (entitlementToRemove == null)
+        {
+            return true;
+        }
+
+        return await RemoveEntitlement(entitlementToRemove.Id);
+    }
+
+    public async Task<bool> AddStripeGuildEntitlement(ulong discordGuildId)
+    {
+        if (this._premiumServerSkuId == null)
+        {
+            return true;
+        }
+
+        var request = new HttpRequestMessage
+        {
+            RequestUri = new Uri($"{_baseUrl}applications/{this._appId}/entitlements"),
+            Method = HttpMethod.Post,
+            Content = new StringContent(
+                JsonSerializer.Serialize(new
+                {
+                    sku_id = this._premiumServerSkuId.Value.ToString(),
+                    owner_id = discordGuildId.ToString(),
+                    owner_type = 1
+                }),
+                Encoding.UTF8,
+                "application/json")
+        };
+        request.Headers.Add("Authorization", $"Bot {_token}");
+
+        using var httpResponse = await this._client.SendAsync(request);
+
+        if (httpResponse.IsSuccessStatusCode)
+        {
+            return true;
+        }
+
+        var responseContent = await httpResponse.Content.ReadAsStringAsync();
+        if (responseContent.Contains("40074"))
+        {
+            return true;
+        }
+
+        Log.Error("DiscordEntitlements - Add guild entitlement - HTTP status code {statusCode} - {responseContent}",
+            httpResponse.StatusCode, responseContent);
+        return false;
+    }
+
     public async Task SendVoiceMessage(string audioUrl, string interactionToken, Task interactionReady = null)
     {
         var audioBytes = await _client.GetByteArrayAsync(audioUrl);
