@@ -241,6 +241,7 @@ public static class InteractionConstants
 
         public const string MoveUserData = "move-user-data";
         public const string MoveSupporter = "move-supporter";
+        public const string MovePremiumServer = "move-premium-server";
     }
 
     public static class SupporterLinks

@@ -3632,6 +3632,103 @@ For anything else, you must use <#856212952305893376> and after that ask in <#10
         }
     }
 
+    [Command("movepremiumserver")]
+    [Summary("Move a Premium server subscription from one server to another")]
+    public async Task MovePremiumServer(string oldGuildId = null, string newGuildId = null)
+    {
+        try
+        {
+            if (await adminService.HasCommandAccessAsync(this.Context.User, UserType.Admin))
+            {
+                if (!ulong.TryParse(oldGuildId, out var oldDiscordGuildId) ||
+                    !ulong.TryParse(newGuildId, out var newDiscordGuildId))
+                {
+                    await this.Context.Client.Rest.SendMessageAsync(this.Context.Message.ChannelId,
+                        new MessageProperties { Content = "Enter the old and new server id. For example, `.movepremiumserver 821660544581763093 1125440335236796416`" });
+                    await this.Context.LogCommandUsedAsync(new ResponseModel { CommandResponse = CommandResponse.WrongInput }, userService);
+                    return;
+                }
+
+                var subscription = await supporterService.GetPremiumGuildSubscription(oldDiscordGuildId);
+                var error = await supporterService.GetPremiumGuildMoveError(subscription, newDiscordGuildId);
+                if (error != null)
+                {
+                    await this.Context.Client.Rest.SendMessageAsync(this.Context.Message.ChannelId,
+                        new MessageProperties { Content = error });
+                    await this.Context.LogCommandUsedAsync(new ResponseModel { CommandResponse = CommandResponse.WrongInput }, userService);
+                    return;
+                }
+
+                var oldGuild = await guildService.GetGuildAsync(oldDiscordGuildId);
+                var newGuild = await guildService.GetGuildAsync(newDiscordGuildId);
+
+                var embed = new EmbedProperties();
+                embed.WithDescription(
+                    "This will move the Premium server subscription to the new server and update its details within the Stripe dashboard. Settings stay on the old server. This can take a few seconds to complete.");
+
+                var stripeDescription = new StringBuilder();
+                stripeDescription.AppendLine($"Customer ID: `{subscription.StripeCustomerId}`");
+                stripeDescription.AppendLine($"Subscription ID: `{subscription.StripeSubscriptionId}`");
+                stripeDescription.AppendLine($"Times moved: `{subscription.TimesTransferred ?? 0}`");
+                embed.AddField("Stripe details", stripeDescription.ToString());
+
+                var oldGuildDescription = new StringBuilder();
+                oldGuildDescription.AppendLine(
+                    $"**{StringExtensions.Sanitize(oldGuild?.Name ?? "Unknown server")}** - `{oldDiscordGuildId}`");
+                if (subscription.PurchaserDiscordUserId.HasValue)
+                {
+                    oldGuildDescription.AppendLine($"Purchaser: <@{subscription.PurchaserDiscordUserId.Value}>");
+                }
+
+                if (subscription.DateEnding.HasValue)
+                {
+                    var specifiedDateTime = DateTime.SpecifyKind(subscription.DateEnding.Value, DateTimeKind.Utc);
+                    oldGuildDescription.AppendLine(
+                        $"Active until <t:{((DateTimeOffset)specifiedDateTime).ToUnixTimeSeconds()}:D>");
+                }
+
+                embed.AddField("Old server", oldGuildDescription.ToString());
+
+                embed.AddField("New server",
+                    $"**{StringExtensions.Sanitize(newGuild?.Name ?? "Unknown server")}** - `{newDiscordGuildId}`");
+
+                if (subscription.PurchaserDiscordUserId.HasValue)
+                {
+                    await using var db = await contextFactory.CreateDbContextAsync();
+                    var purchaserIsMember = await db.GuildUsers
+                        .AnyAsync(a => a.Guild.DiscordGuildId == newDiscordGuildId &&
+                                       a.User.DiscordUserId == subscription.PurchaserDiscordUserId.Value);
+
+                    if (!purchaserIsMember)
+                    {
+                        embed.AddField("⚠️ Warning ⚠️",
+                            "Purchaser is not a known member of the new server, are you sure?");
+                    }
+                }
+
+                var components = new ActionRowProperties().AddComponents(new ButtonProperties(
+                    $"{InteractionConstants.ModerationCommands.MovePremiumServer}:{subscription.Id}:{newDiscordGuildId}",
+                    "Move Premium server", ButtonStyle.Danger));
+
+                await this.Context.Client.Rest.SendMessageAsync(this.Context.Message.ChannelId, new MessageProperties()
+                    .AddEmbeds(embed)
+                    .WithAllowedMentions(AllowedMentionsProperties.None)
+                    .WithComponents([components]));
+                await this.Context.LogCommandUsedAsync(new ResponseModel { CommandResponse = CommandResponse.Ok }, userService);
+            }
+            else
+            {
+                await this.Context.Client.Rest.SendMessageAsync(this.Context.Message.ChannelId,
+                    new MessageProperties { Content = "You are not authorized to use this command." });
+                await this.Context.LogCommandUsedAsync(new ResponseModel { CommandResponse = CommandResponse.NoPermission }, userService);
+            }
+        }
+        catch (Exception e)
+        {
+            await this.Context.HandleCommandException(e, userService);
+        }
+    }
+
     [Command("unlinkstripecustomer")]
     [Summary("Removes the Stripe customer from a user's ended Stripe supporter rows so new checkouts create a fresh customer")]
     public async Task UnlinkStripeCustomer(string userId = null)

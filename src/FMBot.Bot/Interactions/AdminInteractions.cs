@@ -862,6 +862,65 @@ public class AdminInteractions(
         }
     }
 
+    [ComponentInteraction(InteractionConstants.ModerationCommands.MovePremiumServer)]
+    public async Task MovePremiumServer(string subscriptionId, string newGuildId)
+    {
+        if (!await adminService.HasCommandAccessAsync(this.Context.User, UserType.Admin))
+        {
+            await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties()
+                .WithContent("You don't have permission to do this.")
+                .WithFlags(MessageFlags.Ephemeral)));
+            return;
+        }
+
+        await RespondAsync(InteractionCallback.Message(new InteractionMessageProperties()
+            .WithContent("Moving Premium server...")
+            .WithFlags(MessageFlags.Ephemeral)));
+        await this.Context.DisableInteractionButtons();
+
+        try
+        {
+            var newDiscordGuildId = ulong.Parse(newGuildId);
+            var subscription = await supporterService.GetPremiumGuildSubscriptionById(int.Parse(subscriptionId));
+
+            var error = await supporterService.GetPremiumGuildMoveError(subscription, newDiscordGuildId);
+            if (error != null)
+            {
+                await this.Context.Interaction.SendFollowupMessageAsync(new InteractionMessageProperties()
+                    .WithContent(error)
+                    .WithFlags(MessageFlags.Ephemeral));
+                return;
+            }
+
+            var entitlementsUpdated =
+                await supporterService.MovePremiumGuildSubscription(subscription, newDiscordGuildId);
+
+            await this.Context.Interaction.SendFollowupMessageAsync(new InteractionMessageProperties()
+                .WithContent(entitlementsUpdated
+                    ? "Moving Premium server completed."
+                    : "Moving Premium server completed.\nDiscord entitlements could not be updated, check the logs.")
+                .WithFlags(MessageFlags.Ephemeral));
+
+            var message = (this.Context.Interaction as MessageComponentInteraction)?.Message;
+
+            if (message == null)
+            {
+                return;
+            }
+
+            var components = new ActionRowProperties().AddComponents(
+                new ButtonProperties("1", $"Moved by {this.Context.Interaction.User.Username}", ButtonStyle.Danger)
+                {
+                    Disabled = true
+                });
+            await message.ModifyAsync(m => m.Components = [components]);
+        }
+        catch (Exception e)
+        {
+            await this.Context.HandleCommandException(e, userService);
+        }
+    }
+
     [ComponentInteraction("admin-delete-user")]
     public async Task DeleteUser(string userId)
     {

@@ -936,6 +936,116 @@ public class SupporterService
             .FirstOrDefaultAsync();
     }
 
+    public async Task<string> GetPremiumGuildMoveError(PremiumGuildSubscription subscription,
+        ulong newDiscordGuildId)
+    {
+        if (subscription == null)
+        {
+            return "Old server has no active Premium server subscription.";
+        }
+
+        if (string.IsNullOrWhiteSpace(subscription.StripeSubscriptionId))
+        {
+            return subscription.DiscordEntitlementId.HasValue
+                ? "Old server's subscription was purchased through Discord. Discord subscriptions are tied to the server and can't be moved."
+                : "Old server has no active Premium server subscription.";
+        }
+
+        if (subscription.DiscordGuildId == newDiscordGuildId)
+        {
+            return "Old and new server are the same.";
+        }
+
+        await using var db = await this._contextFactory.CreateDbContextAsync();
+        if (!await db.Guilds.AnyAsync(a => a.DiscordGuildId == newDiscordGuildId))
+        {
+            return "New server could not be found. Is .fmbot in that server?";
+        }
+
+        if (PublicProperties.PremiumServers.ContainsKey(newDiscordGuildId) ||
+            await GetPremiumGuildSubscription(newDiscordGuildId) != null)
+        {
+            return "New server already has Premium.";
+        }
+
+        return null;
+    }
+
+    public async Task<bool> MovePremiumGuildSubscription(PremiumGuildSubscription subscription,
+        ulong newDiscordGuildId)
+    {
+        var oldDiscordGuildId = subscription.DiscordGuildId;
+
+        Log.Information(
+            "Moving premium guild subscription {subscriptionId} from {oldDiscordGuildId} to {newDiscordGuildId}",
+            subscription.Id, oldDiscordGuildId, newDiscordGuildId);
+
+        await using var db = await this._contextFactory.CreateDbContextAsync();
+
+        var guildNames = await db.Guilds
+            .AsNoTracking()
+            .Where(w => w.DiscordGuildId == oldDiscordGuildId || w.DiscordGuildId == newDiscordGuildId)
+            .Select(s => new { s.DiscordGuildId, s.Name })
+            .ToListAsync();
+        var oldGuildName = guildNames.FirstOrDefault(f => f.DiscordGuildId == oldDiscordGuildId)?.Name;
+        var newGuildName = guildNames.FirstOrDefault(f => f.DiscordGuildId == newDiscordGuildId)?.Name;
+
+        await this._supporterLinkService.MovePremiumGuildSubscriptionAsync(new MovePremiumGuildSubscriptionRequest
+        {
+            StripeSubscriptionId = subscription.StripeSubscriptionId,
+            OldDiscordGuildId = (long)oldDiscordGuildId,
+            NewDiscordGuildId = (long)newDiscordGuildId,
+            NewGuildName = newGuildName ?? ""
+        });
+
+        var updatedRows = await db.PremiumGuildSubscriptions
+            .Where(w => w.Id == subscription.Id && w.DiscordGuildId == oldDiscordGuildId)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(p => p.DiscordGuildId, newDiscordGuildId)
+                .SetProperty(p => p.TimesTransferred, p => (p.TimesTransferred ?? 0) + 1)
+                .SetProperty(p => p.LastTimeTransferred, DateTime.UtcNow));
+
+        if (updatedRows == 0)
+        {
+            Log.Warning(
+                "Premium guild subscription {subscriptionId} was already moved away from {oldDiscordGuildId}, skipping",
+                subscription.Id, oldDiscordGuildId);
+            return true;
+        }
+
+        bool entitlementsUpdated;
+        try
+        {
+            var oldEntitlementRemoved = await this._discordSkuService.RemoveStripeGuildEntitlement(oldDiscordGuildId);
+            var newEntitlementAdded = await this._discordSkuService.AddStripeGuildEntitlement(newDiscordGuildId);
+            entitlementsUpdated = oldEntitlementRemoved && newEntitlementAdded;
+        }
+        catch (Exception e)
+        {
+            Log.Error(e, "Error moving Discord entitlement for premium guild subscription {subscriptionId}",
+                subscription.Id);
+            entitlementsUpdated = false;
+        }
+
+        var supporterAuditLogChannel =
+            WebhookService.CreateWebhookClientFromUrl(this._botSettings.Bot.SupporterAuditLogWebhookUrl);
+        var description = new StringBuilder();
+        description.AppendLine("Moved Premium server:");
+        description.AppendLine(
+            $"- Old: {StringExtensions.Sanitize(oldGuildName ?? "Unknown server")} - `{oldDiscordGuildId}`");
+        description.AppendLine(
+            $"- New: {StringExtensions.Sanitize(newGuildName ?? "Unknown server")} - `{newDiscordGuildId}`");
+        if (subscription.PurchaserDiscordUserId.HasValue)
+        {
+            description.AppendLine($"- Purchaser: <@{subscription.PurchaserDiscordUserId.Value}>");
+        }
+
+        var embed = new EmbedProperties().WithDescription(description.ToString());
+        await supporterAuditLogChannel.ExecuteAsync(new WebhookMessageProperties { Embeds = [embed] });
+
+        return entitlementsUpdated;
+    }
+
     public async Task<string> GetExistingStripeCustomerId(ulong discordUserId)
     {
         var stripeSupporter = await GetStripeSupporter(discordUserId);
