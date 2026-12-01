@@ -318,6 +318,7 @@ public class GuildSettingInteractions(
     }
 
     [ComponentInteraction(InteractionConstants.GuildMembers)]
+    [UsernameSetRequired]
     [RequiresIndex]
     [GuildOnly]
     public async Task MemberOverviewAsync()
