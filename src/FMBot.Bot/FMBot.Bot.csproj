@@ -22,48 +22,48 @@
     <ItemGroup>
         <PackageReference Include="AsyncEnumerator" Version="4.0.2" />
         <PackageReference Include="CsvHelper" Version="33.1.0" />
-        <PackageReference Include="Dapper" Version="2.1.86" />
+        <PackageReference Include="Dapper" Version="2.1.100" />
         <PackageReference Include="Fergun.Interactive.NetCord" Version="0.1.2" />
-        <PackageReference Include="Google.Apis.YouTube.v3" Version="1.76.0.4262" />
-        <PackageReference Include="Google.Protobuf" Version="3.36.1" />
-        <PackageReference Include="Grpc.Net.Client" Version="2.83.0" />
-        <PackageReference Include="Grpc.Net.ClientFactory" Version="2.83.0" />
-        <PackageReference Include="Grpc.Tools" Version="2.84.0">
+        <PackageReference Include="Google.Apis.YouTube.v3" Version="1.79.0.4355" />
+        <PackageReference Include="Google.Protobuf" Version="3.37.0" />
+        <PackageReference Include="Grpc.Net.Client" Version="2.85.0" />
+        <PackageReference Include="Grpc.Net.ClientFactory" Version="2.85.0" />
+        <PackageReference Include="Grpc.Tools" Version="2.86.0">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
         <PackageReference Include="Hangfire.Core" Version="1.8.25" />
         <PackageReference Include="Hangfire.MemoryStorage" Version="1.8.1.2" />
-        <PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" Version="14.2.1.200" />
+        <PackageReference Include="HarfBuzzSharp.NativeAssets.Linux" Version="15.0.0.100" />
         <PackageReference Include="Humanizer.Core" Version="3.0.10" />
         <PackageReference Include="MetaBrainz.MusicBrainz" Version="8.0.1" />
-        <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.12">
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
           <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
           <PrivateAssets>all</PrivateAssets>
         </PackageReference>
-        <PackageReference Include="Microsoft.Extensions.Configuration" Version="11.0.0" />
-        <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="11.0.0" />
-        <PackageReference Include="Microsoft.Extensions.Configuration.FileExtensions" Version="11.0.0" />
-        <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="11.0.0" />
-        <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks" Version="11.0.0" />
-        <PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.0" />
-        <PackageReference Include="Microsoft.Extensions.Http" Version="11.0.0" />
+        <PackageReference Include="Microsoft.Extensions.Configuration" Version="11.0.1" />
+        <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="11.0.1" />
+        <PackageReference Include="Microsoft.Extensions.Configuration.FileExtensions" Version="11.0.1" />
+        <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="11.0.1" />
+        <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks" Version="11.0.1" />
+        <PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.1" />
+        <PackageReference Include="Microsoft.Extensions.Http" Version="11.0.1" />
         <PackageReference Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.23.0" />
-        <PackageReference Include="NetCord" Version="1.0.0-beta.30" />
-        <PackageReference Include="NetCord.Hosting" Version="1.0.0-beta.30" />
-        <PackageReference Include="NetCord.Hosting.Services" Version="1.0.0-beta.30" />
-        <PackageReference Include="NetCord.Services" Version="1.0.0-beta.30" />
-        <PackageReference Include="Npgsql" Version="10.0.3" />
+        <PackageReference Include="NetCord" Version="1.0.0-beta.32" />
+        <PackageReference Include="NetCord.Hosting" Version="1.0.0-beta.32" />
+        <PackageReference Include="NetCord.Hosting.Services" Version="1.0.0-beta.32" />
+        <PackageReference Include="NetCord.Services" Version="1.0.0-beta.32" />
+        <PackageReference Include="Npgsql" Version="10.0.4" />
         <PackageReference Include="PostgreSQLCopyHelper" Version="2.8.0" />
         <PackageReference Include="prometheus-net" Version="8.2.1" />
-        <PackageReference Include="Serilog" Version="4.4.0" />
+        <PackageReference Include="Serilog" Version="4.4.2" />
         <PackageReference Include="Serilog.Enrichers.Environment" Version="3.0.1" />
         <PackageReference Include="Serilog.Exceptions" Version="8.4.0" />
-        <PackageReference Include="Serilog.Sinks.Console" Version="6.1.1" />
-        <PackageReference Include="Serilog.Sinks.Seq" Version="9.1.0" />
-        <PackageReference Include="SkiaSharp" Version="4.152.0" />
-        <PackageReference Include="SkiaSharp.HarfBuzz" Version="4.152.0" />
-        <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.152.0" />
+        <PackageReference Include="Serilog.Sinks.Console" Version="6.1.2" />
+        <PackageReference Include="Serilog.Sinks.Seq" Version="9.2.0" />
+        <PackageReference Include="SkiaSharp" Version="4.159.0" />
+        <PackageReference Include="SkiaSharp.HarfBuzz" Version="4.159.0" />
+        <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.159.0" />
         <PackageReference Include="SpotifyAPI.Web" Version="7.4.2" />
         <PackageReference Include="SpotifyAPI.Web.Auth" Version="7.4.2" />
         <PackageReference Include="System.Reactive" Version="7.0.0" />

@@ -184,6 +184,11 @@ public class UserService
         return $"tempuser-{discordUserId}";
     }
 
+    private static string LoginCompletedCacheKey(ulong discordUserId)
+    {
+        return $"login-completed-{discordUserId}";
+    }
+
     public async Task<User> GetUserForIdAsync(int userId)
     {
         return await this._userLookup.GetUserForIdAsync(userId);
@@ -1430,7 +1435,8 @@ public class UserService
     {
         Success,
         TooManyAccounts,
-        TimedOut
+        TimedOut,
+        Superseded
     }
 
     public async Task<(LoginStatus Status, int AltCount)> GetAndStoreAuthSession(NetCord.User contextUser, string token)
@@ -1438,9 +1444,17 @@ public class UserService
         Log.Information("LastfmAuth: Login session starting for {user} | {discordUserId}", contextUser.Username,
             contextUser.Id);
 
+        var loginStarted = DateTime.UtcNow;
+
         for (var i = 0; i < 44; i++)
         {
             await Task.Delay(GetLoginAttemptDelay(i));
+
+            if (this._cache.TryGetValue(LoginCompletedCacheKey(contextUser.Id), out DateTime loginCompleted) &&
+                loginCompleted > loginStarted)
+            {
+                return (LoginStatus.Superseded, 0);
+            }
 
             var authSession = await this._dataSourceFactory.GetAuthSession(token);
 
@@ -1462,6 +1476,8 @@ public class UserService
                     .AsQueryable()
                     .Where(w => w.UserNameLastFM.ToUpper() == userSettings.UserNameLastFM.ToUpper())
                     .CountAsync();
+
+                this._cache.Set(LoginCompletedCacheKey(contextUser.Id), DateTime.UtcNow, TimeSpan.FromMinutes(10));
 
                 if (existingUserCount > Constants.MaxAlts)
                 {

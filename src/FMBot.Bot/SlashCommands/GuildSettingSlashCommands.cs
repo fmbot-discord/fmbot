@@ -51,6 +51,7 @@ public class GuildSettingSlashCommands(
     [SlashCommand("members", "Members and leaderboards for users in this server that use .fmbot",
         Contexts = [InteractionContextType.Guild],
         IntegrationTypes = [ApplicationIntegrationType.GuildInstall])]
+    [UsernameSetRequired]
     [RequiresIndex]
     public async Task MemberOverviewAsync(
         [SlashCommandParameter(Name = "view", Description = "Statistic you want to view")]

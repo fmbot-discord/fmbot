@@ -617,7 +617,7 @@ public class UserInteractions(
 
                 await this.Context.LogCommandUsedAsync(new ResponseModel { CommandResponse = CommandResponse.RateLimited }, userService);
             }
-            else
+            else if (loginResult.Status == UserService.LoginStatus.TimedOut)
             {
                 var loginFailure = UserBuilder.LoginFailure(localizer);
                 await this.Context.Interaction.SendFollowupMessageAsync(new InteractionMessageProperties()
