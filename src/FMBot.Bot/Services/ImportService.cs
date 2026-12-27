@@ -259,6 +259,8 @@ public class ImportService(
         {
             var spotifyPlays = new List<SpotifyEndSongImportModel>();
             var processedFiles = new List<string>();
+            var failedFiles = new List<string>();
+            var wrongPackage = false;
             long importBytes = 0;
 
             foreach (var attachment in attachments.Where(w => w?.Url != null && w.FileName.Contains(".json", StringComparison.OrdinalIgnoreCase))
@@ -286,6 +288,10 @@ public class ImportService(
 
                     processedFiles.Add(attachment.Key);
                 }
+                catch (JsonException)
+                {
+                    failedFiles.Add(attachment.Key);
+                }
                 catch (Exception e)
                 {
                     Log.Error(e, "Importing: {userId} / {discordUserId} - Error in import .zip file ({fileName})",
@@ -303,6 +309,11 @@ public class ImportService(
                 if (zip.Entries.Any(w => w.Name.Contains("Userdata", StringComparison.OrdinalIgnoreCase)))
                 {
                     return (ImportStatus.WrongPackageFailure, null, null);
+                }
+
+                if (zip.Entries.Any(w => w.Name.Equals("Identity.json", StringComparison.OrdinalIgnoreCase)))
+                {
+                    wrongPackage = true;
                 }
 
                 foreach (var entry in zip.Entries.Where(w => w.Name.Contains(".json", StringComparison.OrdinalIgnoreCase)))
@@ -328,12 +339,28 @@ public class ImportService(
 
                         processedFiles.Add(entry.Name);
                     }
+                    catch (JsonException)
+                    {
+                        failedFiles.Add(entry.Name);
+                    }
                     catch (Exception e)
                     {
                         Log.Error(e, "Importing: {userId} / {discordUserId} - Error in import .zip file ({fileName})",
                             user.UserId, user.DiscordUserId, entry.Name);
                     }
                 }
+            }
+
+            if (failedFiles.Count > 0)
+            {
+                Log.Warning(
+                    "Importing: {userId} / {discordUserId} - HandleSpotifyFiles - {failedFileCount} files could not be read as streaming history ({failedFiles})",
+                    user.UserId, user.DiscordUserId, failedFiles.Count, failedFiles);
+            }
+
+            if (wrongPackage && spotifyPlays.All(a => a.MsPlayed == 0))
+            {
+                return (ImportStatus.WrongPackageFailure, null, null);
             }
 
             return (ImportStatus.Success, spotifyPlays, processedFiles);

@@ -52,7 +52,7 @@ internal class RecentTrackLfm
 
     public Date Date { get; set; }
 
-    public Uri Url { get; set; }
+    public string Url { get; set; }
 
     public string Name { get; set; }
 

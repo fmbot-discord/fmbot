@@ -40,7 +40,7 @@ public class LastFmRepositoryRecentTracksTests
         private static RecentTrackLfm Track(string artist, string name, long uts) => new()
         {
             Name = name,
-            Url = new Uri($"https://www.last.fm/music/{artist}/_/{name}"),
+            Url = $"https://www.last.fm/music/{artist}/_/{name}",
             Artist = new SmallArtist { Text = artist },
             Date = new Date { Uts = uts }
         };

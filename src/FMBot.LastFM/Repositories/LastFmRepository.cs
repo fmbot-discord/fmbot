@@ -253,10 +253,14 @@ public class LastFmRepository : ILastfmRepository
         return new()
         {
             TrackName = recentTrackLfm.Name,
-            TrackUrl = recentTrackLfm.Url.ToString(),
+            TrackUrl = Uri.TryCreate(recentTrackLfm.Url, UriKind.Absolute, out var trackUrl)
+                ? trackUrl.ToString()
+                : LastfmUrlExtensions.GetTrackUrl(recentTrackLfm.Artist.Text, recentTrackLfm.Name),
             Loved = recentTrackLfm.Loved == "1",
             ArtistName = recentTrackLfm.Artist.Text,
-            ArtistUrl = recentTrackLfm.Artist.Url,
+            ArtistUrl = recentTrackLfm.Artist.Url == null || Uri.TryCreate(recentTrackLfm.Artist.Url, UriKind.Absolute, out _)
+                ? recentTrackLfm.Artist.Url
+                : LastfmUrlExtensions.GetArtistUrl(recentTrackLfm.Artist.Text),
             AlbumName = !string.IsNullOrWhiteSpace(recentTrackLfm.Album?.Text) ? recentTrackLfm.Album.Text : null,
             AlbumCoverUrl = recentTrackLfm.Image?.FirstOrDefault(a => a.Size == "extralarge") != null &&
                             !string.IsNullOrWhiteSpace(recentTrackLfm.Image.First(a => a.Size == "extralarge").Text) &&
