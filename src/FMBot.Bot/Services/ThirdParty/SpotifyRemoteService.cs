@@ -503,6 +503,11 @@ public class SpotifyRemoteService(
         catch (APIException e)
         {
             var status = e.Response?.StatusCode;
+            if (status == HttpStatusCode.Forbidden)
+            {
+                Log.Warning(e, "SpotifyRemote: Action forbidden for {discordUserId}", discordUserId);
+            }
+
             return status switch
             {
                 HttpStatusCode.NotFound => RemoteActionResult.NoActiveDevice,
